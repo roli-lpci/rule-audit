@@ -8,8 +8,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Security
 
-- The GitHub Action verifies the published wheel digest and confines its file selection to the checkout workspace. CI tests the composite action with that wheel.
 - The Python release workflow installs hash-locked build dependencies. The security policy points to the published private disclosure contact and describes what audit reports can contain.
+
+## [GitHub Action 0.1.1] — 2026-12-13
+
+### Security
+
+- The GitHub Action verifies the published Rule Audit `0.5.0` wheel digest and confines its file selection to the checkout workspace. CI tests the composite Action with that wheel. The [Action release](https://github.com/roli-lpci/rule-audit/releases/tag/action-v0.1.1) includes a repository dependency snapshot.
 
 ## [0.5.0] — 2026-09-19
 

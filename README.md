@@ -446,7 +446,7 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           persist-credentials: false
-      - uses: roli-lpci/rule-audit@70ba0593015a58bcf317a43a83bb8d46fa2f9170 # action-v0.1.0
+      - uses: roli-lpci/rule-audit@4198a2e0fa68e11322bacf4b99993d6e57dc1936 # action-v0.1.1
         with:
           path: "prompts/**/*.txt"
 ```
@@ -454,10 +454,10 @@ jobs:
 The caller must check out the repository before invoking the Action. The Action
 requires network access to install the pinned Rule Audit release from PyPI.
 The `files-scanned` output reports how many matching files were audited.
-Use workspace-relative globs such as `prompts/**/*.txt`. The example pins the
-published `action-v0.1.0`, which installs Rule Audit `0.5.0` by version. Action
-source on `main` also verifies the PyPI wheel digest and confines file
-selection to the workspace. Pin the commit you have reviewed.
+Use workspace-relative globs such as `prompts/**/*.txt`. The pinned Action
+verifies the Rule Audit `0.5.0` wheel digest and confines file selection to the
+workspace. Verification and dependency evidence are in the
+[Action release](https://github.com/roli-lpci/rule-audit/releases/tag/action-v0.1.1).
 
 ### Package verification
 
