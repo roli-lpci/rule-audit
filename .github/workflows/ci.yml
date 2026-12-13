@@ -6,20 +6,26 @@ on:
   pull_request:
     branches: ["main", "master"]
 
+permissions:
+  contents: read
+
 jobs:
   test:
     name: Test (Python ${{ matrix.python-version }})
-    runs-on: ubuntu-latest
+    # The lowest supported Python is unavailable on Ubuntu 26.04 runners.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.9", "3.10", "3.11", "3.12"]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: ${{ matrix.python-version }}
 
@@ -39,10 +45,12 @@ jobs:
     name: Type check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
 
@@ -62,10 +70,12 @@ jobs:
       # audit or benchmark commands below.
       RULE_AUDIT_SUMMARY: "true"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
 
@@ -74,12 +84,15 @@ jobs:
 
       - name: Audit all sample prompts
         # Sample prompts are deliberately imperfect — they exercise the detectors.
-        # `|| true` prevents the exit-2 (HIGH/CRITICAL risk) from failing CI.
         # The purpose of this job is to smoke-test that the CLI runs on real inputs.
         run: |
           for f in samples/*.txt; do
             echo "=== Auditing: $f ==="
-            python -m rule_audit --file "$f" --format summary || true
+            status=0
+            python -m rule_audit --file "$f" --format summary || status=$?
+            if [ "$status" -ne 0 ] && [ "$status" -ne 2 ]; then
+              exit "$status"
+            fi
             echo ""
           done
 
@@ -231,10 +244,12 @@ jobs:
     name: Labeled calibration corpus
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
 
@@ -250,7 +265,26 @@ jobs:
           python -m rule_audit.calibration | tee calibration-result.json
 
       - name: Upload benchmark result
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: calibration-result
           path: calibration-result.json
+
+  action-smoke:
+    name: Smoke test composite action
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: ./
+        id: audit
+        with:
+          path: samples/*.txt
+          fail-on-high-risk: 'false'
+      - name: Verify known sample count
+        env:
+          FILES_SCANNED: ${{ steps.audit.outputs.files-scanned }}
+        run: test "$FILES_SCANNED" = 5
+      - name: Check action exit status and report contracts
+        run: python -I .github/scripts/smoke-rule-audit-action.py

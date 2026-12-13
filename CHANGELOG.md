@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Security
+
+- The GitHub Action verifies the published wheel digest and confines its file selection to the checkout workspace. CI tests the composite action with that wheel.
+- The Python release workflow installs hash-locked build dependencies. The security policy points to the published private disclosure contact and describes what audit reports can contain.
+
 ## [0.5.0] — 2026-09-19
 
 ### Changed

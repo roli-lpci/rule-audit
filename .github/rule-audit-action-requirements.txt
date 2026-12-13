@@ -1,0 +1,2 @@
+# Pin the published PyPI wheel tested by the composite action.
+rule-audit==0.5.0 --hash=sha256:361718399d6de18f3ec4affd29bd5398f22d580bfdfe053329a6a1323f3456d4
