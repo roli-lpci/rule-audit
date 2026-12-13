@@ -2,12 +2,40 @@
 
 from __future__ import annotations
 
+import glob
 import json
 import os
 import subprocess
 import sys
+from collections.abc import Iterator
 from importlib.metadata import version
 from pathlib import Path
+
+
+def workspace_matches(workspace: Path, directory: Path, parts: tuple[str, ...]) -> Iterator[Path]:
+    if not parts:
+        yield directory
+        return
+
+    component, remaining = parts[0], parts[1:]
+    if component == "**":
+        yield from workspace_matches(workspace, directory, remaining)
+        for name in glob.iglob("*", root_dir=directory):
+            path = directory / name
+            if not path.is_symlink() and path.is_dir():
+                yield from workspace_matches(workspace, path, parts)
+            elif not remaining:
+                yield path
+        return
+
+    for name in glob.iglob(component, root_dir=directory):
+        path = directory / name
+        if not remaining:
+            yield path
+        elif path.is_dir():
+            if not path.resolve().is_relative_to(workspace):
+                raise ValueError("a matched directory resolves outside the workspace")
+            yield from workspace_matches(workspace, path, remaining)
 
 
 def workspace_files(workspace: Path, pattern: str) -> list[Path]:
@@ -16,15 +44,17 @@ def workspace_files(workspace: Path, pattern: str) -> list[Path]:
         requested = requested.relative_to(workspace)
     if requested.anchor or ".." in requested.parts or not requested.parts:
         raise ValueError("path pattern must stay inside the workspace")
+    if os.path.basename(pattern) in {"", "."}:
+        return []
 
-    files = []
-    for path in sorted(workspace.glob(str(requested))):
+    files = set()
+    for path in workspace_matches(workspace, workspace, requested.parts):
         resolved = path.resolve()
         if not resolved.is_relative_to(workspace):
             raise ValueError("a matched path resolves outside the workspace")
         if resolved.is_file():
-            files.append(path.relative_to(workspace))
-    return files
+            files.add(path.relative_to(workspace))
+    return sorted(files)
 
 
 def main() -> int:

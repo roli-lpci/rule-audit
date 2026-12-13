@@ -454,9 +454,10 @@ jobs:
 The caller must check out the repository before invoking the Action. The Action
 requires network access to install the pinned Rule Audit release from PyPI.
 The `files-scanned` output reports how many matching files were audited.
-Use workspace-relative globs such as `prompts/**/*.txt`. The current Action
-source verifies the PyPI wheel digest and limits audits to the workspace.
-Review the source at the commit you pin.
+Use workspace-relative globs such as `prompts/**/*.txt`. The example pins the
+published `action-v0.1.0`, which installs Rule Audit `0.5.0` by version. Action
+source on `main` also verifies the PyPI wheel digest and confines file
+selection to the workspace. Pin the commit you have reviewed.
 
 ### Package verification
 

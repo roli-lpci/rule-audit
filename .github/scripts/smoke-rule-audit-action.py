@@ -51,6 +51,9 @@ def main() -> int:
     multiline_name = run("A prompt file.", filename="prompt\nsecond-line.txt")
     nested = run("A prompt file.", filename="prompts/review.txt", pattern="prompts/**/*.txt")
     unmatched = run("A prompt file.", pattern="*.md")
+    hidden = run("A prompt file.", filename=".drafts/review.txt")
+    selected_hidden = run("A prompt file.", filename=".drafts/review.txt", pattern=".drafts/*.txt")
+    directory_glob = run("A prompt file.", pattern="**/")
     with tempfile.TemporaryDirectory() as other_project:
         other_prompt = Path(other_project) / "draft.txt"
         other_prompt.write_text("A prompt file.", encoding="utf-8")
@@ -62,6 +65,9 @@ def main() -> int:
     assert '"prompt\\nsecond-line.txt"' in multiline_name[1]
     assert "files-scanned=1" in nested[2], nested
     assert unmatched[0] == 1 and not unmatched[2], unmatched
+    assert hidden[0] == 1 and not hidden[2], hidden
+    assert "files-scanned=1" in selected_hidden[2], selected_hidden
+    assert directory_glob[0] == 1 and not directory_glob[2], directory_glob
     assert outside_workspace[0] == 1 and not outside_workspace[2], outside_workspace
     print("Rule Audit Action smoke check passed: clean, high-risk, and report-only modes.")
     return 0
