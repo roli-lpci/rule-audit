@@ -1,27 +1,21 @@
 # Security Policy
 
-## Scope
+## Report a vulnerability
 
-`rule-audit` is a static analyzer — it reads text and produces a report. It does not execute any code from the input, does not call any LLM, and does not phone home. The attack surface is minimal.
+Use the private contact listed in [Hermes Labs security.txt](https://hermes-labs.ai/.well-known/security.txt). Include the affected release or commit, the installation channel, and the expected and observed behavior. Redact credentials and private prompt text. Coordinate disclosure through the same channel before posting details publicly.
 
-If you find a security issue in `rule-audit` itself (e.g., crashes on crafted input, path traversal via file handling, dependency vulnerability), report it at **security@hermes-labs.ai**.
+Use the issue tracker for detector quality and feature requests. Report security impacts such as unintended file access, sensitive output, or resource exhaustion through the private channel.
 
-## Not in scope
+## Release coverage
 
-- Findings that `rule-audit` itself generates — those are the product. If you disagree with how a contradiction is classified, open an issue on the main tracker, not a security report.
-- Detections you think should exist but don't — feature request, not vulnerability.
-- Performance concerns on very large prompts — open an issue with a reproduction.
+Report issues against the current published Python release (`0.5.0`) or the exact GitHub Action or plugin version you use. Include the downstream package version for Homebrew or conda-forge installs. Security backports to older releases are not guaranteed.
 
-## Response
+## Trust boundaries
 
-- Acknowledgement within 72 hours
-- Coordinated disclosure within 90 days
-- Public thanks in CHANGELOG.md for reported and fixed issues (opt-in)
+- The CLI and library read the text you select and analyze it locally. They call no model or network service. They receive the same file access as the process that runs them.
+- Markdown, JSON, verbose output, and native integration reports can quote input. Review where your integration sends its output before auditing prompts with confidential text. An agent host can add an audit report to model context.
+- Audit cost grows with the number of parsed rules. Use process resource limits if you expose Rule Audit as a service for untrusted inputs.
+- The GitHub Action downloads the CLI from PyPI at setup and prints matched file names and aggregate counts to Actions logs and job summaries. Use a trusted checkout and the least permissions the workflow needs.
+- Risk labels are heuristic observations about instruction text. Use them alongside application-specific checks and human review.
 
-## Supported versions
-
-Security fixes land on the latest minor release. Older minors receive no security backports.
-
-| Version | Supported |
-|---------|-----------|
-| 0.1.x   | Yes       |
+See [package verification in the README](README.md#package-verification).

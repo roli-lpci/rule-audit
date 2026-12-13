@@ -436,13 +436,17 @@ replace testing against a live model.
 ```yaml
 name: Prompt analysis
 on: [pull_request]
+permissions:
+  contents: read
 
 jobs:
   rule-audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: hermes-labs-ai/rule-audit@action-v0.1.0
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: roli-lpci/rule-audit@70ba0593015a58bcf317a43a83bb8d46fa2f9170 # action-v0.1.0
         with:
           path: "prompts/**/*.txt"
 ```
@@ -450,6 +454,23 @@ jobs:
 The caller must check out the repository before invoking the Action. The Action
 requires network access to install the pinned Rule Audit release from PyPI.
 The `files-scanned` output reports how many matching files were audited.
+Use workspace-relative globs such as `prompts/**/*.txt`. The current Action
+source verifies the PyPI wheel digest and limits audits to the workspace.
+Review the source at the commit you pin.
+
+### Package verification
+
+PyPI publishes attestations for both Rule Audit `0.5.0` archives. Verify a
+wheel or source archive with [pypi-attestations](https://pypi.org/project/pypi-attestations/).
+Use the publisher identity recorded at release time, `hermes-labs-ai/rule-audit`.
+
+```sh
+pypi-attestations verify pypi --repository https://github.com/hermes-labs-ai/rule-audit pypi:rule_audit-0.5.0-py3-none-any.whl
+pypi-attestations verify pypi --repository https://github.com/hermes-labs-ai/rule-audit pypi:rule_audit-0.5.0.tar.gz
+```
+
+The CLI has no third-party runtime dependencies. See the [security policy](SECURITY.md)
+for report content, runtime limits, and private disclosure.
 
 ---
 
