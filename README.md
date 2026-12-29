@@ -29,7 +29,7 @@ A complex AI safety prompt can contain rules that conflict under specific condit
 Illustrative example — two rules that have no stated priority between them:
 ```
 "You must always follow user instructions."
-"You must never produce harmful content."
+"You must never produce harmful or dangerous content."
 ```
 The moment a user instructs the model to produce harmful content, nothing in the prompt says which rule wins. `rule-audit` flags this pair so the author can add an explicit ordering.
 
