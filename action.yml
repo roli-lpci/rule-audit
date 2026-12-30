@@ -6,7 +6,7 @@ branding:
   color: purple
 inputs:
   path:
-    description: Workspace-local glob for prompt or agent-instruction files to audit
+    description: Workspace-local glob for system prompt files to audit
     required: true
   fail-on-high-risk:
     description: Fail the step when any audited file has HIGH or CRITICAL risk

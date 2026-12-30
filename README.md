@@ -15,10 +15,9 @@ Hermes Labs is an agentic infrastructure company building the reliability layer 
 
 </div>
 
-It runs as a pre-commit hook that audits agent rules and prompts — the AI
-system prompts and agent instructions (`CLAUDE.md`, `AGENTS.md`, `SOUL.md`)
-that steer a coding agent — before they're committed. See
-[Pre-commit](#pre-commit) below.
+Use it on system prompts, from the command line or as a
+[pre-commit hook](#pre-commit). For `AGENTS.md`, `CLAUDE.md` and `SKILL.md`
+files, use [LintLang](https://github.com/hermes-labs-ai/lintlang) instead.
 
 ---
 
@@ -374,6 +373,7 @@ See `calibration/README.md` for the case schema and how to add cases.
 
 ## Limitations / what it does NOT do
 
+- **Not for repository guides or skills.** `AGENTS.md`, `CLAUDE.md` and `SKILL.md` files hold many unrelated rules that share words, and the pair comparison reads those as conflicts. We ran 0.5.0 on 20 public `SKILL.md` files in December 2026. It rated 17 HIGH or CRITICAL, and none of the 22 contradictions we read by hand was a real conflict.
 - **Lexical parser, not a language model.** Parsing is sentence-splitting + modal-verb regex + keyword clusters. Rules that need semantic understanding (implied or narrative-embedded constraints) can be missed.
 - **It does not prove a prompt is exploitable.** A `CRITICAL` risk label means "many absolute rules and contradictions in a short prompt" by the lexical scoring — not a verified end-to-end exploit. For dynamic verification, pair it with [`hermes-jailbench`](https://github.com/hermes-labs-ai/hermes-jailbench) (jailbreak regression).
 - **14 keyword clusters, curated by hand.** Uncommon domains may not trigger coverage-gap detection; extend `_KEYWORD_CLUSTERS` in `analyzer.py`.
