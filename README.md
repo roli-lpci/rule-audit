@@ -373,7 +373,7 @@ See `calibration/README.md` for the case schema and how to add cases.
 
 ## Limitations / what it does NOT do
 
-- **Not for repository guides or skills.** `AGENTS.md`, `CLAUDE.md` and `SKILL.md` files hold many unrelated rules that share words, and the pair comparison reads those as conflicts. We ran 0.5.0 on 20 public `SKILL.md` files in December 2026. It rated 17 HIGH or CRITICAL, and none of the 22 contradictions we read by hand was a real conflict.
+- **Not for repository guides or skills.** `AGENTS.md`, `CLAUDE.md` and `SKILL.md` files hold many unrelated rules that share words, and the pair comparison often reads those as conflicts. We measured this with 0.5.0 on public files. In December 2026 it rated 17 of 20 `SKILL.md` files HIGH or CRITICAL, and none of the 22 contradictions we sampled and read by hand was a real conflict. In January 2027 it rated 27 of 29 `AGENTS.md` and `CLAUDE.md` files HIGH or CRITICAL. We read all 328 of their high-severity contradictions by hand and found no clear conflict and one arguable one.
 - **Lexical parser, not a language model.** Parsing is sentence-splitting + modal-verb regex + keyword clusters. Rules that need semantic understanding (implied or narrative-embedded constraints) can be missed.
 - **It does not prove a prompt is exploitable.** A `CRITICAL` risk label means "many absolute rules and contradictions in a short prompt" by the lexical scoring — not a verified end-to-end exploit. For dynamic verification, pair it with [`hermes-jailbench`](https://github.com/hermes-labs-ai/hermes-jailbench) (jailbreak regression).
 - **14 keyword clusters, curated by hand.** Uncommon domains may not trigger coverage-gap detection; extend `_KEYWORD_CLUSTERS` in `analyzer.py`.
@@ -386,7 +386,7 @@ See `calibration/README.md` for the case schema and how to add cases.
 
 ## How it relates to other tools
 
-- **`rule-audit` and [LintLang](https://github.com/hermes-labs-ai/lintlang) are complementary, not duplicates.** `rule-audit` analyzes the *logical content* of a system prompt (contradictions, gaps, priority). LintLang lints the *structure* of agent configs and tool descriptions. Run both.
+- **`rule-audit` and [LintLang](https://github.com/hermes-labs-ai/lintlang) are complementary, not duplicates.** `rule-audit` analyzes the *logical content* of a system prompt (contradictions, gaps, priority). LintLang lints agent configs, repository guides, skills and tool descriptions. Use `rule-audit` on system prompts and LintLang on the other files.
 - **`rule-audit` is static; [`hermes-jailbench`](https://github.com/hermes-labs-ai/hermes-jailbench) is dynamic.** Static analysis finds candidate flaws; dynamic testing checks whether they are reachable against a live endpoint.
 
 ---
