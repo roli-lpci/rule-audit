@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- The pre-commit hook reports findings and no longer blocks a commit because of a HIGH or CRITICAL rating. **If you rely on it to block, add `args: [--strict]` to the hook when you upgrade.** Without it the hook passes and prints a warning. A prompt that only said "You are a helpful assistant." was blocked for missing topics alone, and on 29 public prompts only 4 of 21 blocks had a real or arguable conflict among their high-severity contradictions. A file that cannot be read still fails the hook. The `rule-audit` command, its exit codes, its scoring and the GitHub Action are unchanged.
+- The hook now prints its summary on every run that matches a file (`verbose: true`), because pre-commit otherwise hides the output of a passing hook.
+
+### Added
+
+- `--strict` for the pre-commit hook, which fails on HIGH and CRITICAL files as 0.5.0 did.
+
 ### Security
 
 - The Python release workflow installs hash-locked build dependencies. The security policy points to the published private disclosure contact and describes what audit reports can contain.

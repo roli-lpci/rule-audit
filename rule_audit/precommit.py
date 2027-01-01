@@ -1,14 +1,20 @@
-"""Pre-commit filename runner for rule-audit."""
+"""Pre-commit filename runner for rule-audit.
+
+Findings are reported and the commit passes. With ``--strict`` as the first
+argument, a HIGH or CRITICAL file fails the hook with exit status 2. A file that
+cannot be audited always fails it with exit status 1.
+"""
 
 from __future__ import annotations
 
+import shlex
 import sys
 
 from rule_audit import audit_file
 
 
-def _audit_path(path: str) -> int:
-    """Audit one prompt file and return the stable CLI-style exit status."""
+def _audit_path(path: str, strict: bool) -> int:
+    """Audit one prompt file. Returns 1 on error, 2 on a HIGH/CRITICAL file in strict mode, else 0."""
     try:
         report = audit_file(path)
     except FileNotFoundError:
@@ -30,20 +36,26 @@ def _audit_path(path: str) -> int:
     print(f"==> {path}")
     print(report.summary())
     if report.risk_label in ("CRITICAL", "HIGH"):
-        return 2
+        if strict:
+            return 2
+        print(f"  Warning: rated {report.risk_label}. The commit is not blocked. To see the findings,")
+        print(f"  install rule-audit with pip and run: rule-audit --file {shlex.quote(path)}")
     return 0
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Audit every filename supplied by pre-commit."""
-    paths = sys.argv[1:] if argv is None else argv
+    """Audit every filename supplied by pre-commit; a leading ``--strict`` blocks on HIGH/CRITICAL."""
+    paths = list(sys.argv[1:] if argv is None else argv)
+    strict = paths[:1] == ["--strict"]
+    if strict:
+        paths = paths[1:]
     if not paths:
         print("error: no prompt files provided", file=sys.stderr)
         return 1
 
     status = 0
     for path in paths:
-        path_status = _audit_path(path)
+        path_status = _audit_path(path, strict)
         if path_status == 1:
             status = 1
         elif path_status == 2 and status == 0:

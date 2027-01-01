@@ -1,8 +1,10 @@
 - id: rule-audit
   name: rule-audit system prompt check
-  description: Check AI system prompts for contradictions, gaps, and priority ambiguity.
+  description: Report possible contradictions, gaps, and priority ambiguity in AI system prompts. Blocks only with --strict.
   entry: python -m rule_audit.precommit
   language: python
   types: [text]
   files: '(?i)(^|/)(prompts?/.*|[^/]*(system|developer|agent)[_-]?(prompt|instructions?)[^/]*)\.(md|txt)$'
   require_serial: true
+  # pre-commit hides the output of a passing hook unless verbose is set.
+  verbose: true
