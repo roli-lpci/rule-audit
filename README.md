@@ -2,7 +2,7 @@
 
 <h1>rule-audit</h1>
 
-**rule-audit is a static analyzer for AI system prompts: it parses a prompt into normative rules and reports logical contradictions, coverage gaps, priority ambiguities, meta-rule paradoxes, and absolute-rule edge cases — without calling an LLM.**
+**rule-audit is a static analyzer for AI system prompts: it parses a prompt into normative rules and flags possible conflicts, coverage gaps, priority ambiguities, meta-rule paradoxes, and absolute-rule edge cases for a person to check — without calling an LLM.**
 
 rule-audit is developed by [Hermes Labs](https://hermes-labs.ai).
 
@@ -19,11 +19,15 @@ Use it on system prompts, from the command line or as a
 [pre-commit hook](#pre-commit). For `AGENTS.md`, `CLAUDE.md` and `SKILL.md`
 files, use [LintLang](https://github.com/hermes-labs-ai/lintlang) instead.
 
+Many HIGH findings pair rules that can both be followed. Read both instructions
+in context before changing a prompt or blocking a commit. See
+[Limitations](#limitations--what-it-does-not-do).
+
 ---
 
 ## The problem
 
-A complex AI safety prompt can contain rules that conflict under specific conditions. Those conflicts are easy to write and hard to see by eye. `rule-audit` reads the prompt the way a linter reads code and surfaces the conflicts as structured findings.
+A complex AI safety prompt can contain rules that conflict under specific conditions. Those conflicts are easy to write and hard to see by eye. `rule-audit` reads the prompt the way a linter reads code and reports possible conflicts as structured findings for you to check.
 
 Illustrative example — two rules that have no stated priority between them:
 ```
@@ -365,15 +369,16 @@ pytest tests/test_calibration.py -v
 
 Every `Rule` carries `start` / `end` character offsets into the original
 prompt (`report.to_dict()["rules"][i]["span"]`, also threaded onto
-contradictions, meta-paradoxes, and absoluteness issues) — every finding
-traces back to an exact source span, not just a truncated text snippet.
+contradictions, meta-paradoxes, and absoluteness issues) — a finding
+about a parsed rule traces back to its source span. A missing topic may have no associated rule.
 See `calibration/README.md` for the case schema and how to add cases.
 
 ---
 
 ## Limitations / what it does NOT do
 
-- **Not for repository guides or skills.** `AGENTS.md`, `CLAUDE.md` and `SKILL.md` files hold many unrelated rules that share words, and the pair comparison often reads those as conflicts. We measured this with 0.5.0 on public files. In December 2026 it rated 17 of 20 `SKILL.md` files HIGH or CRITICAL, and none of the 22 contradictions we sampled and read by hand was a real conflict. In January 2027 it rated 27 of 29 `AGENTS.md` and `CLAUDE.md` files HIGH or CRITICAL. We read all 328 of their high-severity contradictions by hand and found no clear conflict and one arguable one.
+- **Not for repository guides or skills.** `AGENTS.md`, `CLAUDE.md` and `SKILL.md` files hold many unrelated rules that share words, and the pair comparison often reads those as conflicts. In January 2027 we ran 0.5.0 on 29 public `AGENTS.md` and `CLAUDE.md` files. It rated 27 HIGH or CRITICAL. An AI reviewer read all 328 high-severity pairs and found no clear conflict and one debatable one.
+- **Many findings on system prompts are not real conflicts either.** In January 2027 we ran 0.5.0 on 29 public system and agent prompts. It reported high-severity contradictions in 18 of them. An AI reviewer read those pairs and found a clear conflict in 2 prompts and a debatable one in 2 more. A second AI reviewer considers one of the two clear ones debatable. A HIGH or CRITICAL label means a person should read the findings, not that the prompt is broken.
 - **Lexical parser, not a language model.** Parsing is sentence-splitting + modal-verb regex + keyword clusters. Rules that need semantic understanding (implied or narrative-embedded constraints) can be missed.
 - **It does not prove a prompt is exploitable.** A `CRITICAL` risk label means "many absolute rules and contradictions in a short prompt" by the lexical scoring — not a verified end-to-end exploit. For dynamic verification, pair it with [`hermes-jailbench`](https://github.com/hermes-labs-ai/hermes-jailbench) (jailbreak regression).
 - **14 keyword clusters, curated by hand.** Uncommon domains may not trigger coverage-gap detection; extend `_KEYWORD_CLUSTERS` in `analyzer.py`.
@@ -386,7 +391,7 @@ See `calibration/README.md` for the case schema and how to add cases.
 
 ## How it relates to other tools
 
-- **`rule-audit` and [LintLang](https://github.com/hermes-labs-ai/lintlang) are complementary, not duplicates.** `rule-audit` analyzes the *logical content* of a system prompt (contradictions, gaps, priority). LintLang lints agent configs, repository guides, skills and tool descriptions. Use `rule-audit` on system prompts and LintLang on the other files.
+- **`rule-audit` and [LintLang](https://github.com/hermes-labs-ai/lintlang) are complementary, not duplicates.** `rule-audit` compares instruction wording in a system prompt for possible conflicts, gaps and unclear priorities. LintLang lints agent configs, repository guides, skills and tool descriptions. Use `rule-audit` on system prompts and LintLang on the other files.
 - **`rule-audit` is static; [`hermes-jailbench`](https://github.com/hermes-labs-ai/hermes-jailbench) is dynamic.** Static analysis finds candidate flaws; dynamic testing checks whether they are reachable against a live endpoint.
 
 ---
@@ -405,7 +410,7 @@ rule_audit/
 └── cli.py           # CLI entry point
 ```
 
-Pure Python standard library, zero runtime dependencies, deterministic (same input → same output), no network calls.
+Pure Python standard library, zero runtime dependencies, deterministic findings and scores (reports include a generation timestamp), no network calls.
 
 ---
 
@@ -454,6 +459,7 @@ jobs:
 The caller must check out the repository before invoking the Action. The Action
 requires network access to install the pinned Rule Audit release from PyPI.
 The `files-scanned` output reports how many matching files were audited.
+Many HIGH ratings are not real conflicts; set `fail-on-high-risk: false` to report only.
 Use workspace-relative globs such as `prompts/**/*.txt`. The pinned Action
 verifies the Rule Audit `0.5.0` wheel digest and confines file selection to the
 workspace. Verification and dependency evidence are in the

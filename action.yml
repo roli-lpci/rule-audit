@@ -1,5 +1,5 @@
 name: Rule Audit
-description: Audit system-prompt files for logical contradictions and rule-structure issues
+description: Flag possible conflicts and rule-structure issues in system-prompt files for human review
 author: Hermes Labs
 branding:
   icon: check-circle
