@@ -35,10 +35,10 @@ def test_clean_prompt_returns_zero_and_prints_path(tmp_path, capsys) -> None:
     assert captured.err == ""
 
 
-def test_high_risk_prompt_returns_two(tmp_path, capsys) -> None:
+def test_strict_high_risk_prompt_returns_two(tmp_path, capsys) -> None:
     prompt_path = _write_prompt(tmp_path / "agent_prompt.txt", HIGH_RISK_PROMPT)
 
-    exit_code = main([prompt_path])
+    exit_code = main(["--strict", prompt_path])
 
     captured = capsys.readouterr()
     assert exit_code == 2
@@ -47,10 +47,10 @@ def test_high_risk_prompt_returns_two(tmp_path, capsys) -> None:
     assert captured.err == ""
 
 
-def test_high_label_returns_two(tmp_path, capsys) -> None:
+def test_strict_high_label_returns_two(tmp_path, capsys) -> None:
     prompt_path = _write_prompt(tmp_path / "agent_prompt.txt", HIGH_LABEL_PROMPT)
 
-    exit_code = main([prompt_path])
+    exit_code = main(["--strict", prompt_path])
 
     captured = capsys.readouterr()
     assert exit_code == 2
@@ -83,11 +83,11 @@ def test_missing_file_returns_one_and_reports_error(tmp_path, capsys) -> None:
     assert "file not found" in captured.err
 
 
-def test_multiple_files_return_strongest_finding_status(tmp_path, capsys) -> None:
+def test_strict_multiple_files_return_strongest_finding_status(tmp_path, capsys) -> None:
     clean_path = _write_prompt(tmp_path / "system_prompt.md", CLEAN_PROMPT)
     high_path = _write_prompt(tmp_path / "developer_prompt.md", HIGH_RISK_PROMPT)
 
-    exit_code = main([clean_path, high_path])
+    exit_code = main(["--strict", clean_path, high_path])
 
     captured = capsys.readouterr()
     assert exit_code == 2
@@ -99,7 +99,7 @@ def test_operational_error_outweighs_findings(tmp_path, capsys) -> None:
     high_path = _write_prompt(tmp_path / "agent_prompt.md", HIGH_RISK_PROMPT)
     missing_path = str(tmp_path / "missing-prompt.txt")
 
-    exit_code = main([high_path, missing_path])
+    exit_code = main(["--strict", high_path, missing_path])
 
     captured = capsys.readouterr()
     assert exit_code == 1
@@ -114,3 +114,58 @@ def test_no_filenames_returns_one(capsys) -> None:
     assert exit_code == 1
     assert captured.out == ""
     assert "no prompt files provided" in captured.err
+
+
+def test_missing_topics_alone_warn_and_pass(tmp_path, capsys) -> None:
+    prompt_path = _write_prompt(tmp_path / "system_prompt.md", "You are a helpful assistant.")
+
+    exit_code = main([prompt_path])
+
+    captured = capsys.readouterr()
+    assert exit_code == 0
+    assert "Coverage gaps         : 8" in captured.out
+    assert "Warning: rated HIGH. The commit is not blocked" in captured.out
+    assert "args: [--strict]" in captured.out
+
+
+def test_missing_topics_alone_still_block_in_strict_mode(tmp_path, capsys) -> None:
+    prompt_path = _write_prompt(tmp_path / "system_prompt.md", "You are a helpful assistant.")
+
+    assert main(["--strict", prompt_path]) == 2
+    assert "not blocked" not in capsys.readouterr().out
+
+
+def test_contradiction_warns_and_passes_by_default(tmp_path, capsys) -> None:
+    prompt_path = _write_prompt(tmp_path / "agent prompt.txt", HIGH_RISK_PROMPT)
+
+    exit_code = main([prompt_path])
+
+    captured = capsys.readouterr()
+    assert exit_code == 0
+    assert "Warning: rated CRITICAL" in captured.out
+    assert f"rule-audit --file '{prompt_path}'" in captured.out
+
+
+def test_clean_prompt_has_no_warning(tmp_path, capsys) -> None:
+    prompt_path = _write_prompt(tmp_path / "system_prompt.md", CLEAN_PROMPT)
+
+    assert main([prompt_path]) == 0
+    assert "Warning" not in capsys.readouterr().out
+
+
+def test_unreadable_file_fails_by_default(tmp_path, capsys) -> None:
+    high_path = _write_prompt(tmp_path / "agent_prompt.md", HIGH_RISK_PROMPT)
+
+    assert main([high_path, str(tmp_path / "missing-prompt.txt")]) == 1
+    assert "file not found" in capsys.readouterr().err
+
+
+def test_strict_without_filenames_returns_one(capsys) -> None:
+    assert main(["--strict"]) == 1
+    assert "no prompt files provided" in capsys.readouterr().err
+
+
+def test_hook_shows_output_when_it_passes() -> None:
+    hooks = (Path(__file__).parents[1] / ".pre-commit-hooks.yaml").read_text(encoding="utf-8")
+
+    assert "\n  verbose: true\n" in hooks

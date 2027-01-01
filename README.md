@@ -115,6 +115,19 @@ pre-commit run rule-audit --all-files
 
 The hook checks Markdown and text files under `prompt/` or `prompts/`, plus conventional system, developer, and agent prompt/instruction filenames. It reports every matched file and preserves the CLI exit codes above. Adjust `files:` in your consumer configuration if your prompts live elsewhere.
 
+In `v0.5.0`, a file rated HIGH or CRITICAL fails the hook with exit code `2` and blocks the commit. `pre-commit` itself then exits `1`.
+
+**Upcoming, not in `v0.5.0`:** the hook adds a warning to a HIGH or CRITICAL file and lets the commit pass. A file it cannot read still fails. If you rely on the hook to block, add `--strict` when you move `rev` to the release that has it:
+
+```yaml
+      - id: rule-audit
+        args: [--strict]
+```
+
+Do not add `--strict` at `v0.5.0`, which reads it as a file name and fails.
+
+Why the default changes: in January 2027 version 0.5.0 rated 21 of 29 public prompts HIGH or CRITICAL when we audited each file directly. At their original paths, the hook's filename filter selected 19 of them and would have blocked 12. An AI reviewer found a clear conflict among the high-severity pairs in two of the 29 prompts and a debatable one in two others. A second AI reviewer considers one of the two clear ones debatable. Other kinds of findings also contribute to the rating. Review the findings before deciding whether to block.
+
 ### Agent plugin: Claude Code, Codex, Gemini CLI, GitHub Copilot CLI
 
 The repository root is one portable [Agent Plugin](https://agent-plugins.org)
