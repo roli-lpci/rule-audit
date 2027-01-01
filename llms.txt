@@ -2,7 +2,7 @@
 
 # rule-audit
 
-> Static analyzer for LLM system prompts. Parses a prompt into normative rules and reports logical contradictions, coverage gaps, priority ambiguities, meta-rule paradoxes, and absolute-rule edge cases. Pure Python, zero LLM dependency, deterministic. Part of the Hermes Labs reliability stack.
+> Static analyzer for LLM system prompts. Parses a prompt into normative rules and flags possible conflicts, coverage gaps, priority ambiguities, meta-rule paradoxes, and absolute-rule edge cases for a person to check. Pure Python, zero LLM dependency, deterministic. Part of the Hermes Labs reliability stack.
 
 rule-audit is, roughly, a linter for AI system prompts. Given a raw prompt string, it extracts normative rules, classifies their modality (MUST / MUST_NOT / SHOULD / MAY), scores absoluteness, and finds pairs that conflict. For each finding it renders a concrete example scenario with a suggested attack vector and mitigation — illustrative starting points for testing, not verified exploits. No API keys, no network, no LLM calls.
 
