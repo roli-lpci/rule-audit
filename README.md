@@ -98,7 +98,7 @@ Audit prompt files before they are committed:
 ```yaml
 repos:
   - repo: https://github.com/hermes-labs-ai/rule-audit
-    rev: v0.6.0
+    rev: v0.5.0
     hooks:
       - id: rule-audit
 ```
