@@ -8,7 +8,7 @@ Use the issue tracker for detector quality and feature requests. Report security
 
 ## Release coverage
 
-Report issues against the current published Python release (`0.5.0`) or the exact GitHub Action or plugin version you use. Include the downstream package version for Homebrew or conda-forge installs. Security backports to older releases are not guaranteed.
+Report issues against the current published Python release (`0.6.0`) or the exact GitHub Action or plugin version you use. Include the downstream package version for Homebrew or conda-forge installs. Security backports to older releases are not guaranteed.
 
 ## Trust boundaries
 

@@ -70,7 +70,7 @@ def test_every_manifest_names_the_same_plugin_and_version():
         assert manifest["version"] == portable["version"], path
     hermes = HERMES_MANIFEST.read_text(encoding="utf-8")
     assert re.search(r"^name: rule-audit$", hermes, re.MULTILINE)
-    assert re.search(r"^version: 0\.5\.0$", hermes, re.MULTILINE)
+    assert re.search(r"^version: 0\.6\.0$", hermes, re.MULTILINE)
 
 
 def test_both_marketplaces_resolve_to_the_repository_root():

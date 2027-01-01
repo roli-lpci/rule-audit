@@ -6,10 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.6.0] — 2027-01-01
+
 ### Changed
 
 - The pre-commit hook reports findings and no longer blocks a commit because of a HIGH or CRITICAL rating. **If you rely on it to block, add `args: [--strict]` to the hook when you upgrade.** Without it the hook passes and prints a warning. A prompt that only said "You are a helpful assistant." was blocked for missing topics alone, and on 29 public prompts only 4 of 21 blocks had a real or arguable conflict among their high-severity contradictions. A file that cannot be read still fails the hook. The `rule-audit` command, its exit codes, its scoring and the GitHub Action are unchanged.
 - The hook now prints its summary on every run that matches a file (`verbose: true`), because pre-commit otherwise hides the output of a passing hook.
+- The license is Apache-2.0. Releases up to 0.5.0 were published under the MIT License.
 
 ### Added
 
@@ -149,7 +152,8 @@ Initial public release. Pure Python static analyzer for AI system prompts. Zero 
 - Single-document only (no operator + user + tool-result multi-context).
 - English only.
 
-[Unreleased]: https://github.com/hermes-labs-ai/rule-audit/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/hermes-labs-ai/rule-audit/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/hermes-labs-ai/rule-audit/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/hermes-labs-ai/rule-audit/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/hermes-labs-ai/rule-audit/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/hermes-labs-ai/rule-audit/compare/v0.3.0...v0.3.1
