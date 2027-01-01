@@ -8,8 +8,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
-- The pre-commit hook reports findings and no longer blocks a commit because of a HIGH or CRITICAL rating. **If you rely on it to block, add `args: [--strict]` to the hook when you upgrade.** Without it the hook passes and prints a warning. A prompt that only said "You are a helpful assistant." was blocked for missing topics alone, and on 29 public prompts only 4 of 21 blocks had a real or arguable conflict among their high-severity contradictions. A file that cannot be read still fails the hook. The `rule-audit` command, its exit codes, its scoring and the GitHub Action are unchanged.
-- The hook now prints its summary on every run that matches a file (`verbose: true`), because pre-commit otherwise hides the output of a passing hook.
+- The pre-commit hook reports findings and no longer blocks a commit because of a HIGH or CRITICAL rating. **If you rely on it to block, add `args: [--strict]` to the hook when you upgrade.** Without it the hook passes and prints a warning, and a CI job that only reads the exit status turns green. A prompt that only said "You are a helpful assistant." was blocked for missing topics alone. Version 0.5.0 rated 21 of 29 public prompts HIGH or CRITICAL when audited directly; at their original paths the hook would have blocked 12. An AI reviewer found a clear conflict among the high-severity pairs in two of the 29 and a debatable one in two others. A file that cannot be read still fails the hook. The `rule-audit` command, its exit codes, its scoring and the GitHub Action are unchanged.
+- The hook now prints its summary on every run that matches a file (`verbose: true`), because pre-commit otherwise hides the output of a passing hook. Setting `verbose: false` in your configuration hides the warning too.
+- The license is Apache-2.0. Releases up to 0.5.0 were published under the MIT License.
 
 ### Added
 

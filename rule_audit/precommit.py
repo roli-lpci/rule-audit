@@ -38,8 +38,9 @@ def _audit_path(path: str, strict: bool) -> int:
     if report.risk_label in ("CRITICAL", "HIGH"):
         if strict:
             return 2
-        print(f"  Warning: rated {report.risk_label}. The commit is not blocked. To see the findings,")
-        print(f"  install rule-audit with pip and run: rule-audit --file {shlex.quote(path)}")
+        print(f"  Warning: rated {report.risk_label}. The commit is not blocked.")
+        print("  To block, add to this hook in .pre-commit-config.yaml: args: [--strict]")
+        print(f"  To see the findings, install rule-audit with pip and run: rule-audit --file {shlex.quote(path)}")
     return 0
 
 

@@ -125,6 +125,7 @@ def test_missing_topics_alone_warn_and_pass(tmp_path, capsys) -> None:
     assert exit_code == 0
     assert "Coverage gaps         : 8" in captured.out
     assert "Warning: rated HIGH. The commit is not blocked" in captured.out
+    assert "args: [--strict]" in captured.out
 
 
 def test_missing_topics_alone_still_block_in_strict_mode(tmp_path, capsys) -> None:
